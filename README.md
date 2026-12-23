@@ -1,87 +1,77 @@
-# Citronix Project
+# Citronix
 
-## Project Description  
-The Citronix project is a farm management application designed to help lemon farmers track production, harvest, and sales. It aims to streamline the management of farms, fields, trees, harvests, and sales while optimizing tree productivity based on their age.
+REST API for managing a lemon farm: farms, fields, trees, harvests and sales. I built it alone in November 2024 as a YouCode project.
 
----
+> **Project status:** school project, finished, not deployed. It has no user accounts and stores its data in memory.
 
-## General Objective  
-To provide an efficient and user-friendly solution for lemon farmers to manage their operations effectively, from planting trees to selling harvested lemons.
+## Features
 
----
+| Resource | Endpoints |
+| --- | --- |
+| Farms | `/api/farms`: list, read, create, update, delete, and search with several criteria (`/search`) |
+| Fields | `/api/fields`: list, read, create, update, delete |
+| Trees | `/api/trees`: list, read, create, update, delete |
+| Harvests | `/api/harvests`: list, read, create, update, delete |
+| Harvest details | `/api/harvestDetails`: list, read |
+| Sales | `/api/sales`: list, read, create, update, delete |
 
-## Technologies Used  
-- **Spring Boot**: For building the REST API.  
-- **Java**: The core programming language.  
-- **Lombok & Builder Pattern**: Simplifies entity management.  
-- **MapStruct**: For entity-to-DTO conversion.  
-- **JUnit & Mockito**: For unit testing.  
-- **Postman/Swagger**: For API testing and documentation.  
+### Business rules
 
----
+The API refuses a request that breaks one of these rules:
 
-## Project Structure  
-The project follows a layered architecture:  
-1. **Controller Layer**: Handles API requests.  
-2. **Service Layer**: Contains business logic.  
-3. **Repository Layer**: Interfaces with the database.  
-4. **Entity Layer**: Represents the database tables.
+- The fields of a farm cannot cover more than the farm, and one field cannot take more than half of it.
+- A field holds at most 100 trees per hectare.
+- Trees can only be planted from March to May.
+- A field has one harvest per season.
+- A harvest cannot be sold twice.
 
----
+The yield of a tree depends on its age: 2.5 per season when it is young, 12 from 3 years, 20 after 10 years, and nothing after 20 years.
 
-## Brief Architectural Description  
-The architecture is designed to separate concerns, ensuring scalability and maintainability. Centralized exception handling, data validation with annotations, and the use of interfaces provide a robust and clear structure.
+## Architecture
 
----
+A layered Spring Boot application: controllers, services, repositories and entities. DTOs separate the API from the database, MapStruct converts between them, and one handler formats the errors.
 
-## Installation and Usage Instructions  
+UML: [class diagram](<UML/class diagram.pdf>)
 
-### Prerequisites  
-- Java 8
-- Maven  
-- PostgreSQL  
+## Tech stack
 
----
+Java 8, Spring Boot 2.7, Spring Data JPA, H2, MapStruct, Lombok, Swagger, JUnit and Mockito.
 
-### Database Setup  
-1. Create a PostgreSQL database named `citronix`.  
-2. Use the SQL scripts provided in the repository to set up tables and seed initial data.  
-3. Update the `application.properties` file with your PostgreSQL credentials.  
+## Getting started
 
----
+You need Java 8 or later and Maven.
 
-### Steps to Run the Application  
-1. Clone the repository:  
-   ```bash
-   git clone [https://github.com/JavaAura/Benfill_S3_B4_Citronix](https://github.com/JavaAura/Benfill_S3_B4_Citronix)
-   cd citronix
-   ```
-2. Build the application:  
-   ```bash
-   mvn clean install
-   ```
-3. Run the application:  
-   ```bash
-   java -jar target/citronix.jar
-   ```
-4. Test the API using Postman or Swagger documentation.
+```bash
+git clone https://github.com/Benfill/Citronix.git
+cd Citronix
+mvn spring-boot:run
+```
 
----
+The API listens on <http://localhost:8080>. Swagger UI is at <http://localhost:8080/swagger-ui/index.html>.
 
-## Future Improvements  
-- **Enhanced Analytics**: Integrate dashboards to display production and sales trends.  
-- **Mobile App**: Develop a mobile-friendly version for farmers.  
-- **Integration with IoT**: Monitor tree conditions using IoT devices.  
+There is no database to install: the application uses H2 in memory, so the data is lost when it stops. The PostgreSQL driver is included, but no PostgreSQL configuration is provided.
 
----
+Example:
 
-## Ideas for Extensions  
-- Introduce machine learning to predict optimal harvest times.  
-- Expand the application to support other crops besides lemons.  
-- Add support for multi-language interfaces.
+```bash
+curl -X POST http://localhost:8080/api/farms \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ferme Atlas","location":"Meknes","totalArea":10,"establishmentDate":"2020-03-01"}'
+```
 
----
+## Tests
 
-## Author and Contact  
-Developed by **Anass Benfillous**.  
-For inquiries, please contact [benfianass@gmail.com](mailto:benfianass@gmail.com).  
+```bash
+mvn test
+```
+
+The project has 5 tests: 4 unit tests and 1 startup test. All passed on 23 December 2026.
+
+## Known limits
+
+- No authentication.
+- Some read endpoints, such as `GET /api/fields`, answer with the status 302 instead of 200.
+
+## Author
+
+[Anass Benfillous](https://github.com/Benfill)
